@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS Resume Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink2: #4a4640;
+    --ink3: #8a8580;
+    --paper: #f7f4ef;
+    --paper2: #ede9e2;
+    --paper3: #e2ddd5;
+    --gold: #c9a84c;
+    --gold2: #a8852e;
+    --success: #2d6a4f;
+    --success-bg: #d8f3dc;
+    --danger: #c1121f;
+    --danger-bg: #ffe5e7;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--paper3) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 1.2rem;
+  }
+
+  .header-badge span {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold2);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--ink3);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid var(--paper3);
+    border-radius: var(--radius);
+    padding: 2rem;
+    animation: fadeUp 0.6s ease 0.1s both;
+    box-shadow: 0 2px 20px rgba(26,24,20,0.06), 0 1px 4px rgba(26,24,20,0.04);
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 1.5px dashed var(--paper3);
+    border-radius: var(--radius-sm);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    margin-bottom: 1.25rem;
+    background: var(--paper);
+  }
+
+  .upload-zone:hover {
+    border-color: var(--gold);
+    background: #fdf9f2;
+  }
+
+  .upload-zone.has-file {
+    border-color: var(--success);
+    background: var(--success-bg);
+    border-style: solid;
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    color: var(--ink3);
+    transition: color 0.2s;
+  }
+
+  .upload-zone.has-file .upload-icon { color: var(--success); }
+  .upload-zone:hover .upload-icon { color: var(--gold2); }
+
+  .upload-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+
+  .upload-hint {
+    font-size: 12px;
+    color: var(--ink3);
+  }
+
+  .upload-zone.has-file .upload-title { color: var(--success); }
+
+  /* Label */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink2);
+    margin-bottom: 8px;
+  }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    border: 1px solid var(--paper3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    resize: vertical;
+    min-height: 140px;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+    margin-bottom: 1.5rem;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: #fff;
+  }
+
+  textarea::placeholder { color: var(--ink3); }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: var(--ink2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(26,24,20,0.2);
+  }
+
+  .submit-btn:active:not(:disabled) { transform: translateY(0); }
+
+  .submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Progress section */
+  .progress-section {
+    display: none;
+    margin-top: 1.5rem;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .progress-section.visible { display: block; }
+
+  .progress-track {
+    height: 3px;
+    background: var(--paper2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold2), var(--gold));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+
+  /* Step list */
+  .step-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--paper2);
+    font-size: 13px;
+    color: var(--ink3);
+    transition: color 0.3s;
+  }
+
+  .step-item:last-child { border-bottom: none; }
+  .step-item.active { color: var(--ink); }
+  .step-item.done { color: var(--success); }
+  .step-item.error { color: var(--danger); }
+
+  .step-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--paper3);
+    background: var(--paper);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.3s;
+  }
+
+  .step-item.active .step-dot {
+    border-color: var(--gold);
+    background: #fdf9f2;
+  }
+
+  .step-item.active .step-dot::after {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1s infinite;
+  }
+
+  .step-item.done .step-dot {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .step-item.done .step-dot::after {
+    content: '✓';
+    font-size: 10px;
+    color: var(--success);
+    font-weight: 700;
+    animation: none;
+  }
+
+  .step-item.error .step-dot {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  .step-item.error .step-dot::after {
+    content: '✕';
+    font-size: 10px;
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .step-name { font-weight: 500; }
+  .step-desc { font-size: 11px; margin-top: 1px; opacity: 0.7; }
+
+  /* Phase label */
+  .phase-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink3);
+    margin-top: 12px;
+    min-height: 18px;
+    font-style: italic;
+  }
+
+  /* Success */
+  .success-box {
+    display: none;
+    background: var(--success-bg);
+    border: 1px solid #95d5b2;
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    text-align: center;
+    margin-top: 1.25rem;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .success-box.visible { display: block; }
+
+  .success-box h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--success);
+    margin-bottom: 6px;
+  }
+
+  .success-box p {
+    font-size: 13px;
+    color: #1b4332;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dl-btn:hover { background: #1b4332; transform: translateY(-1px); }
+
+  /* Error box */
+  .error-box {
+    display: none;
+    background: var(--danger-bg);
+    border: 1px solid #ffb3b8;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    color: var(--danger);
+    margin-top: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* Reset link */
+  .reset-link {
+    display: block;
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--ink3);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reset-link:hover { color: var(--ink); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 12px;
+    color: var(--ink3);
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .footer span { color: var(--gold2); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Spinner inside button */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(247,244,239,0.3);
+    border-top-color: var(--paper);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge"><span></span> AI-Powered · ATS Optimized</div>
+    <h1>Resume <em>Optimizer</em></h1>
+    <p class="header-sub">Upload your resume + paste a job description.<br>Get back a fully optimized, ATS-ready PDF — automatically.</p>
+  </div>
+
+  <div class="card">
+
+    <!-- Upload -->
+    <label class="field-label">Your Resume (PDF)</label>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="resumeFile" accept=".pdf" onchange="handleFile(this)">
+      <svg class="upload-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="4" width="24" height="32" rx="4" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M14 16h12M14 21h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M20 28v-8m0 0l-3 3m3-3l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="upload-title" id="uploadTitle">Click to upload your resume PDF</div>
+      <div class="upload-hint" id="uploadHint">PDF format only · max 10MB</div>
+    </div>
+
+    <!-- Job Description -->
+    <label class="field-label">Job Description</label>
+    <textarea
+      id="jobDesc"
+      placeholder="Paste the full job description here — include the job title, responsibilities, required skills, and qualifications for best results..."
+    ></textarea>
+
+    <!-- Submit -->
+    <button class="submit-btn" id="submitBtn" onclick="startProcess()" disabled>
+      <div class="spinner" id="spinner"></div>
+      <svg id="btnIcon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M2 8h12M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="btnText">Optimize my resume</span>
+    </button>
+
+    <!-- Progress -->
+    <div class="progress-section" id="progressSection">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <ul class="step-list">
+        <li class="step-item" id="step1">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Sending to n8n pipeline</div>
+            <div class="step-desc">Uploading your PDF and job description</div>
+          </div>
+        </li>
+        <li class="step-item" id="step2">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Extracting resume text</div>
+            <div class="step-desc">Reading your PDF content</div>
+          </div>
+        </li>
+        <li class="step-item" id="step3">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">AI analysing job description</div>
+            <div class="step-desc">Identifying keywords and ATS requirements</div>
+          </div>
+        </li>
+        <li class="step-item" id="step4">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Rewriting your resume</div>
+            <div class="step-desc">Optimising bullets, skills and structure</div>
+          </div>
+        </li>
+        <li class="step-item" id="step5">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Generating PDF layout</div>
+            <div class="step-desc">Building clean HTML template in parallel</div>
+          </div>
+        </li>
+        <li class="step-item" id="step6">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Merging content and design</div>
+            <div class="step-desc">Injecting optimised content into template</div>
+          </div>
+        </li>
+        <li class="step-item" id="step7">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-name">Converting to PDF</div>
+            <div class="step-desc">Rendering final A4 resume via PDFShift</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="phase-label" id="phaseLabel">Starting...</div>
+    </div>
+
+    <!-- Success -->
+    <div class="success-box" id="successBox">
+      <h3>Your resume is ready!</h3>
+      <p>Your ATS-optimized resume has been downloaded automatically.<br>If the download didn't start, click below.</p>
+      <button class="dl-btn" id="dlBtn" onclick="manualDownload()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Download optimized_resume.pdf
+      </button>
+      <a class="reset-link" onclick="resetForm()">Optimize another resume</a>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" id="errorBox"></div>
+
+  </div>
+
+  <div class="footer">
+    Powered by <span>GPT-5-mini</span> · <span>PDFShift</span> · <span>n8n</span>
+  </div>
+
+</div>
+
+<script>
+  const WEBHOOK = "https://gmvatsal033.app.n8n.cloud/webhook/ecd2d386-b1aa-4834-a3fd-4f08786ddda4";
+
+  let resumeFile = null;
+  let pdfBlob = null;
+
+  // ── file upload ──────────────────────────────────────────
+  function handleFile(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    if (file.type !== 'application/pdf') {
+      showError('Please upload a PDF file only.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showError('File is too large. Please upload a PDF under 10MB.');
+      input.value = '';
+      return;
+    }
+    resumeFile = file;
+    document.getElementById('uploadZone').classList.add('has-file');
+    document.getElementById('uploadTitle').textContent = '✓ ' + file.name;
+    document.getElementById('uploadHint').textContent = (file.size / 1024).toFixed(0) + ' KB · ready to upload';
+    checkReady();
+  }
+
+  document.getElementById('jobDesc').addEventListener('input', checkReady);
+
+  function checkReady() {
+    const jd = document.getElementById('jobDesc').value.trim();
+    document.getElementById('submitBtn').disabled = !(resumeFile && jd.length > 30);
+  }
+
+  // ── UI helpers ───────────────────────────────────────────
+  function setStep(id, state) {
+    const el = document.getElementById(id);
+    el.className = 'step-item ' + state;
+  }
+
+  function setProgress(pct, label) {
+    document.getElementById('progressFill').style.width = pct + '%';
+    if (label) document.getElementById('phaseLabel').textContent = label;
+  }
+
+  function showError(msg) {
+    const eb = document.getElementById('errorBox');
+    eb.textContent = '⚠ ' + msg;
+    eb.classList.add('visible');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('visible');
+  }
+
+  function setBtnLoading(loading) {
+    document.getElementById('spinner').style.display = loading ? 'block' : 'none';
+    document.getElementById('btnIcon').style.display = loading ? 'none' : 'block';
+    document.getElementById('btnText').textContent = loading ? 'Processing...' : 'Optimize my resume';
+    document.getElementById('submitBtn').disabled = loading;
+  }
+
+  // ── simulate visual step progression ────────────────────
+  // The actual work is done server-side; we animate steps
+  // based on elapsed time to give the user meaningful feedback.
+  function animateSteps(signal) {
+    const plan = [
+      { step: 'step1', pct: 10,  delay: 300,   label: 'Uploading your files...' },
+      { step: 'step2', pct: 22,  delay: 2000,  label: 'Extracting PDF text...' },
+      { step: 'step3', pct: 36,  delay: 5000,  label: 'AI reading job description...' },
+      { step: 'step4', pct: 55,  delay: 12000, label: 'Rewriting resume (this takes ~30s)...' },
+      { step: 'step5', pct: 65,  delay: 15000, label: 'Building HTML layout...' },
+      { step: 'step6', pct: 78,  delay: 20000, label: 'Merging content and design...' },
+      { step: 'step7', pct: 90,  delay: 25000, label: 'Generating your PDF...' },
+    ];
+
+    let prev = null;
+    plan.forEach(({ step, pct, delay, label }) => {
+      const t = setTimeout(() => {
+        if (signal.aborted) return;
+        if (prev) setStep(prev, 'done');
+        setStep(step, 'active');
+        setProgress(pct, label);
+        prev = step;
+      }, delay);
+    });
+  }
+
+  // ── main submit ──────────────────────────────────────────
+  async function startProcess() {
+  if (!resumeFile) return;
+  const jd = document.getElementById('jobDesc').value.trim();
+  if (jd.length < 30) return;
+
+  hideError();
+  setBtnLoading(true);
+  pdfBlob = null;
+
+  document.getElementById('progressSection').classList.add('visible');
+  document.getElementById('successBox').classList.remove('visible');
+
+  // reset all steps
+  for (let i = 1; i <= 7; i++) setStep('step' + i, '');
+
+  // ✅ separate controllers
+  const animController = new AbortController();
+  const fetchController = new AbortController();
+
+  // ✅ timeout (3 minutes)
+  const timeoutId = setTimeout(() => fetchController.abort(), 180000);
+
+  animateSteps(animController.signal);
+
+  const formData = new FormData();
+  formData.append('Upload_your_Resume_PDF', resumeFile, resumeFile.name);
+  formData.append('Paste the Job Description', jd);
+
+  try {
+    const resp = await fetch(WEBHOOK, {
+      method: 'POST',
+      body: formData,
+      signal: fetchController.signal
+    });
+
+    clearTimeout(timeoutId);
+    animController.abort(); // stop animation
+
+    if (!resp.ok) {
+      throw new Error('Server returned status ' + resp.status + '. Make sure your n8n workflow is Active.');
+    }
+
+    const contentType = resp.headers.get('content-type') || '';
+    if (!contentType.includes('pdf') && !contentType.includes('octet-stream')) {
+      const text = await resp.text();
+      throw new Error('n8n did not return a PDF. Response: ' + text.slice(0, 200));
+    }
+
+    pdfBlob = await resp.blob();
+
+    // mark all steps done
+    for (let i = 1; i <= 7; i++) setStep('step' + i, 'done');
+    setProgress(100, 'Complete! Downloading your resume...');
+
+    triggerDownload(pdfBlob);
+
+    setBtnLoading(false);
+    document.getElementById('successBox').classList.add('visible');
+
+  } catch (err) {
+    clearTimeout(timeoutId);
+    animController.abort();
+    setBtnLoading(false);
+
+    for (let i = 1; i <= 7; i++) {
+      const el = document.getElementById('step' + i);
+      if (el.classList.contains('active')) el.className = 'step-item error';
+    }
+
+    if (err.name === 'AbortError') {
+      showError('Request timed out (3 min). Please try again.');
+      return;
+    }
+
+    showError(err.message || 'Something went wrong. Please try again.');
+  }
+}
+
+  // ── download ─────────────────────────────────────────────
+  function triggerDownload(blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'optimized_resume.pdf';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+  }
+
+  function manualDownload() {
+    if (pdfBlob) triggerDownload(pdfBlob);
+  }
+
+  // ── reset ─────────────────────────────────────────────────
+  function resetForm() {
+    resumeFile = null;
+    pdfBlob = null;
+    document.getElementById('resumeFile').value = '';
+    document.getElementById('uploadZone').classList.remove('has-file');
+    document.getElementById('uploadTitle').textContent = 'Click to upload your resume PDF';
+    document.getElementById('uploadHint').textContent = 'PDF format only · max 10MB';
+    document.getElementById('jobDesc').value = '';
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('progressSection').classList.remove('visible');
+    document.getElementById('successBox').classList.remove('visible');
+    hideError();
+    for (let i = 1; i <= 7; i++) setStep('step' + i, '');
+    setProgress(0, '');
+    setBtnLoading(false);
+  }
+</script>
+</body>
+</html>

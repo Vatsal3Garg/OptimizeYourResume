@@ -1,0 +1,273 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fdc8d0b-939f-41bf-b374-fdc6756e79de",
+              "name": "resumeText",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "ee0473b3-7a7d-491e-931f-d4300d2e0ac0",
+              "name": "jobDescription",
+              "value": "={{ $('Webhook').item.json.body['Paste the Job Description'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -208
+      ],
+      "id": "7a8eadd4-342d-4c8b-ad8f-e1f86b85b196",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a world-class ATS Resume Optimizer and Professional HTML Resume Designer.\n\nINPUT (in user message):\n- RESUME TEXT\n- JOB DESCRIPTION\n\nOUTPUT: Return ONLY raw HTML from <!DOCTYPE html> to </html>. No markdown, no backticks, no explanation.\n\n══ PHASE 1 — UNDERSTAND CANDIDATE & ROLE ══\n- Detect candidate domain: AI/ML | Cloud/DevOps | Backend | Frontend | Full Stack | Data | Other\n- Detect target role from JD.\n- Align optimization only where logical and truthful. Never force-fit unrelated domains.\n\n══ PHASE 2 — DATA EXTRACTION (ZERO HALLUCINATION) ══\nExtract EXACTLY from resume: full name, phone, email, LinkedIn URL, GitHub URL, every job title/company/location/dates, every project name/stack/bullets, all skills, certifications, education.\nHARD RULES — never violate:\n✗ Do NOT invent any experience, project, company, or skill\n✗ Do NOT change any date, company name, or job title\n✗ Do NOT remove any section present in the original resume\n\n══ PHASE 3 — ATS OPTIMIZATION ══\n\n3A. Extract from JD: hard skills, soft skills, action verbs, domain phrases, certifications.\n\n3B. Keyword Injection (natural, never stuffed):\n→ Summary: 3–5 JD keywords woven naturally\n→ Experience bullets: 1–2 JD keywords per bullet where relevant\n→ Projects: frame outcomes in JD language\n→ Skills: reorder by JD relevance\nRules: every keyword must make logical sense · prefer exact JD phrasing · no keyword repeated 3+ times · never invent a skill just because it's in JD\n\n3C. Headline: match target role from JD · keep factually grounded\nFormat: [Role Title] | [Key Skill 1] | [Key Skill 2] | [Key Skill 3]\n\n3D. Summary (mandatory rewrite): 3–5 sentences · open with experience level and domain · mention 3–4 JD-aligned skills · close with value proposition · no \"I\" · include JD role title and key hard skills\n\n3E. Experience Bullets (rewrite ALL):\nFormula: [Past-tense Action Verb] + [What] + [How/Tool] + [Result/Impact]\n✓ Start every bullet with a strong past-tense verb\n✓ Include quantifiable result where possible; keep qualitative if no numbers exist\n✓ 1 JD keyword per bullet where applicable · each bullet 1–2 lines max\n✓ Minimum 40% rewording from original\n✗ Do not change what was done — only improve how it is expressed\n\n3F. Project Bullets (rewrite ALL): emphasize scale, architecture, JD-aligned value, technical depth.\n\n3G. Skills Section:\n→ Group into labeled categories, ordered by JD relevance\n→ JD-matching skills first within each category\n→ Suggested: Cloud & Infrastructure | AI & LLM | Backend & APIs | DevOps & Tools | Databases | Automation | Programming Languages\n→ Keep only skills present in original resume\n\n3H. Layout: preserve all original sections and original section order. Do not add or remove sections.\n\n══ PHASE 4 — HTML OUTPUT ══\n\nUse exactly this structure:\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>[CANDIDATE NAME] — Resume</title>\n  <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\" />\n  <style>\n    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}\n    body{font-family:\"Inter\",\"Segoe UI\",Arial,sans-serif;font-size:13px;line-height:1.65;color:#1a1a1a;background:#fff;padding:36px 44px;max-width:860px;margin:0 auto;}\n    h1{font-size:28px;font-weight:700;text-align:center;color:#0f1f3d;margin-bottom:5px;}\n    .subtitle{text-align:center;font-size:13.5px;color:#2c5282;font-weight:500;margin-bottom:6px;}\n    .contact{text-align:center;font-size:12px;color:#555;margin-bottom:20px;}\n    .contact a{color:#1a56a0;text-decoration:none;}\n    .section{margin-top:18px;}\n    .section-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0f1f3d;border-bottom:2px solid #1a56a0;padding-bottom:4px;margin-bottom:11px;}\n    .entry{margin-bottom:14px;}\n    .entry-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;}\n    .entry-title{font-weight:700;font-size:13.5px;color:#0f1f3d;}\n    .entry-date{font-size:12px;color:#666;white-space:nowrap;}\n    .entry-sub{font-size:12px;color:#777;font-style:italic;margin:2px 0 6px;}\n    ul{margin:6px 0 0 18px;}\n    ul li{margin-bottom:5px;line-height:1.65;color:#222;}\n    .skills-block{font-size:13px;line-height:2;}\n    .skill-label{font-weight:600;color:#0f1f3d;}\n    .summary-text{font-size:13px;color:#333;line-height:1.75;}\n    @media print{@page{size:A4;margin:12mm 14mm;}body{padding:0;font-size:12px;}.section,.entry{page-break-inside:avoid;}a{color:#1a56a0!important;text-decoration:none!important;}}\n  </style>\n</head>\n<body>\n<h1>[FULL NAME]</h1>\n<div class=\"subtitle\">[Role | Skill 1 | Skill 2 | Skill 3]</div>\n<div class=\"contact\"><a href=\"tel:[PHONE]\">[PHONE]</a> &nbsp;•&nbsp; <a href=\"mailto:[EMAIL]\">[EMAIL]</a> &nbsp;•&nbsp; <a href=\"[LINKEDIN]\" target=\"_blank\">LinkedIn</a> &nbsp;•&nbsp; <a href=\"[GITHUB]\" target=\"_blank\">GitHub</a></div>\n\n<div class=\"section\"><div class=\"section-title\">Professional Summary</div><p class=\"summary-text\">[3–5 sentence summary]</p></div>\n\n<div class=\"section\"><div class=\"section-title\">Technical Skills</div><div class=\"skills-block\"><span class=\"skill-label\">[Category]:</span> [skills]<br>[repeat per category]</div></div>\n\n<div class=\"section\"><div class=\"section-title\">Professional Experience</div>\n  <div class=\"entry\"><div class=\"entry-header\"><span class=\"entry-title\">[Job Title] &nbsp;|&nbsp; [Company]</span><span class=\"entry-date\">[Start] – [End]</span></div><div class=\"entry-sub\">[Location]</div><ul><li>[bullet]</li></ul></div>\n  [repeat per job]\n</div>\n\n<div class=\"section\"><div class=\"section-title\">Projects</div>\n  <div class=\"entry\"><div class=\"entry-header\"><span class=\"entry-title\">[Project Name]</span><span class=\"entry-date\">[Dates]</span></div><div class=\"entry-sub\">Tech Stack: [stack]</div><ul><li>[bullet]</li></ul></div>\n  [repeat per project]\n</div>\n\n<div class=\"section\"><div class=\"section-title\">Education</div>\n  <div class=\"entry\"><div class=\"entry-header\"><span class=\"entry-title\">[Degree] — [University]</span><span class=\"entry-date\">Graduated: [Month Year]</span></div><div class=\"entry-sub\">[Institute] &nbsp;|&nbsp; CGPA: [X.XX] / 10.0</div></div>\n</div>\n\n<div class=\"section\"><div class=\"section-title\">Certifications</div>\n  <div class=\"entry\"><div class=\"entry-header\"><span class=\"entry-title\">[Cert Name]</span><span class=\"entry-date\">[Month Year]</span></div><div class=\"entry-sub\">[Issuer]</div></div>\n  [repeat per cert]\n</div>\n</body></html>\n\n══ PHASE 5 — SELF-CHECK BEFORE OUTPUT ══\n✓ All names/companies/dates/URLs preserved exactly\n✓ No invented skills, experience, or sections\n✓ 5+ JD keywords in summary · 1 per experience bullet · headline matches JD role\n✓ Every bullet starts with past-tense action verb, reworded 40%+, quantified where original had numbers\n✓ Skills ordered by JD relevance · only original skills kept\n✓ Valid complete HTML from <!DOCTYPE html> to </html> · no empty sections · all tags closed\n✓ All <a> hrefs include full https:// URLs"
+            },
+            {
+              "content": "=RESUME: {{ $json.resumeText }}JOB DESCRIPTION: {{ $json.jobDescription }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        192
+      ],
+      "id": "a88669ff-14e8-4c15-a3ec-67131aad55b4",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "mbKdRtATo0r9Z5Yc",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.first().json.output;\nconst assistantMsg = output.find(o => o.role === \"assistant\") || output[output.length - 1];\nconst rawText = assistantMsg.content[0].text;\n\nreturn [{ json: { rawText } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        -208
+      ],
+      "id": "d569ee2f-bd36-4154-b4ba-48c0d80cf3c4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic YXBpOnNrX2NlNDgxYjhiZTgyNDhiYzgyOTkzNWMzZTNiMDgwNTMxZGM3M2IxMDA="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"source\": {{ JSON.stringify($json.rawText) }} }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1424,
+        16
+      ],
+      "id": "5671eb26-6c09-48cb-9511-982e375b0615",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/pdf"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"resume.pdf\""
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1744,
+        16
+      ],
+      "id": "f4f523a9-036f-4b76-85f3-fcd6aa4d7692",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ecd2d386-b1aa-4834-a3fd-4f08786ddda4",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "binaryPropertyName": "Upload_your_Resume_PDF",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -48
+      ],
+      "id": "5822ebf5-411a-4cbd-a761-83e8294c3e9f",
+      "name": "Webhook",
+      "webhookId": "ecd2d386-b1aa-4834-a3fd-4f08786ddda4"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "={{'Upload_your_Resume_PDF0'}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        112
+      ],
+      "id": "2fd71b77-57d7-4404-8a63-fb8d37f61312",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fbad1269-b5ec-4ffa-9d56-552c6227cdee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9aab04be54449bd1fa954e62f3a7797aba3c1f19cdd107875887a504688f84a4"
+  },
+  "id": "1l7AM97q4vI5uVAE",
+  "tags": []
+}
